@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fit Plate World | Global Recipes, Nutrition & Gym Workouts</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    const s = document.createElement('script');
+    s.src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    s.onload = () => { if (typeof initApp === 'function') initApp(); };
+    document.head.appendChild(s);
+  </script>
+</head>
+<body>
+  <header>
+    <div class="brand-badge">OFFICIAL PLATFORM</div>
+    <h1>Fit Plate World</h1>
+    <p class="tagline">Global Recipes • Raw & Cooked Nutrition • Gym Workouts • Smart Expiry Tracker</p>
+  </header>
+
+  <section class="about-banner">
+    <div class="about-inner">
+      <h2>Welcome to Fit Plate World</h2>
+      <p>
+        Created to make healthy eating and fitness simple for everyone worldwide—whether your goal is 
+        <strong>Weight Gain</strong>, <strong>Weight Loss</strong>, or <strong>Maintaining Your Weight</strong>. 
+        Enter your height and weight to get exact meal portions, explore global and local recipes with 
+        raw-vs-cooked macros, follow structured gym workouts, and track your fridge, freezer, and cabinet expiry dates.
+      </p>
+    </div>
+  </section>
+
+  <nav>
+    <button onclick="showTab('calculator')">1. My Target & Log</button>
+    <button onclick="showTab('recipes')">2. Global Recipes</button>
+    <button onclick="showTab('foods')">3. Food DB (3M+)</button>
+    <button onclick="showTab('workouts')">4. Gym Workouts</button>
+    <button onclick="showTab('expiry')">5. Expiry Tracker</button>
+    <button onclick="showTab('pricing')" class="btn-gold">Upgrade Premium</button>
+  </nav>
+
+  <main>
+    <section id="tab-calculator" class="tab-section">
+      <h2>Personal Calorie & Portion Calculator</h2>
+      <div class="card form-grid">
+        <label>Sex:
+          <select id="user-sex">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </label>
+        <label>Age (years): <input type="number" id="user-age" placeholder="25" /></label>
+        <label>Height (cm): <input type="number" id="user-height" placeholder="175" /></label>
+        <label>Weight (kg): <input type="number" id="user-weight" placeholder="70" /></label>
+        <label>Activity Level:
+          <select id="user-activity">
+            <option value="1.2">Sedentary (Little/no exercise)</option>
+            <option value="1.375">Light (1-3 days/week)</option>
+            <option value="1.55" selected>Moderate (3-5 days/week)</option>
+            <option value="1.725">Active (6-7 days/week)</option>
+          </select>
+        </label>
+        <label>Fitness Goal:
+          <select id="user-goal">
+            <option value="loss">Weight Loss (-500 kcal)</option>
+            <option value="maintain" selected>Maintain Weight</option>
+            <option value="gain">Weight Gain (+400 kcal)</option>
+          </select>
+        </label>
+        <button onclick="saveProfile()" class="btn-primary">Calculate & Save Profile</button>
+      </div>
+
+      <div id="target-summary" class="card highlight-box">
+        Enter your height, weight, and goal above to unlock automatic recipe portion sizes.
+      </div>
+
+      <h3>Today's Food & Calorie Log (Saved on Your Device)</h3>
+      <div class="card">
+        <div class="inline-form">
+          <input type="text" id="log-food-name" placeholder="Food or Recipe Name" />
+          <input type="number" id="log-food-kcal" placeholder="Calories (kcal)" />
+          <button onclick="addFoodLog()" class="btn-primary">+ Log Meal</button>
+        </div>
+        <ul id="food-log-list"></ul>
+        <button onclick="clearTodayLog()" class="btn-secondary">Reset Today's Log</button>
+      </div>
+    </section>
+
+    <section id="tab-recipes" class="tab-section hidden">
+      <h2>Global Recipes (Tailored to Your Goal)</h2>
+      <div class="filter-bar">
+        <input type="text" id="recipe-search" placeholder="Search food, country, or continent..." />
+        <select id="recipe-continent">
+          <option value="">All Continents</option>
+          <option value="Africa">Africa</option>
+          <option value="Asia">Asia</option>
+          <option value="Europe">Europe</option>
+          <option value="North America">North America</option>
+          <option value="South America">South America</option>
+          <option value="Oceania">Oceania</option>
+        </select>
+        <button onclick="fetchRecipes(0)" class="btn-primary">Search</button>
+      </div>
+      <div id="recipes-grid" class="grid">Loading recipes...</div>
+      <div class="pagination-bar">
+        <button id="prev-recipes" onclick="changeRecipePage(-1)" class="btn-secondary">Previous 20</button>
+        <span id="recipe-page-label">Page 1</span>
+        <button id="next-recipes" onclick="changeRecipePage(1)" class="btn-secondary">Next 20</button>
+      </div>
+    </section>
+
+    <section id="tab-foods" class="tab-section hidden">
+      <h2>Raw vs. Cooked Food Nutrition & 3M+ Global Search</h2>
+      <div class="filter-bar">
+        <input type="text" id="food-search" placeholder="Search Fit Plate World DB OR 3M+ global foods..." />
+        <button onclick="searchAllFoods(0)" class="btn-primary">Search</button>
+      </div>
+      <div id="foods-grid" class="grid">Loading food database...</div>
+      <div class="pagination-bar">
+        <button id="prev-foods" onclick="changeFoodPage(-1)" class="btn-secondary">Previous 20</button>
+        <span id="food-page-label">Page 1</span>
+        <button id="next-foods" onclick="changeFoodPage(1)" class="btn-secondary">Next 20</button>
+      </div>
+    </section>
+
+    <section id="tab-workouts" class="tab-section hidden">
+      <h2>Gym Workouts & Goal Meal Schedules</h2>
+      <div id="workouts-grid" class="grid">Loading gym workouts...</div>
+    </section>
+
+    <section id="tab-expiry" class="tab-section hidden">
+      <h2>Kitchen Expiry Tracker (Fridge, Freezer & Cabinet)</h2>
+      <div class="card inline-form">
+        <input type="text" id="exp-item" placeholder="Food item (e.g., Chicken Breast, Ugali, Milk)" />
+        <select id="exp-zone">
+          <option value="Fridge">Fridge</option>
+          <option value="Freezer">Freezer</option>
+          <option value="Cabinet">Cabinet</option>
+        </select>
+        <input type="number" id="exp-days" placeholder="Days until expiry" />
+        <button onclick="addExpiryItem()" class="btn-primary">Add Item</button>
+      </div>
+      <div id="expiry-list" class="grid"></div>
+    </section>
+
+    <section id="tab-pricing" class="tab-section hidden">
+      <h2>Upgrade to Fit Plate World Premium</h2>
+      <div class="filter-bar">
+        <label>Select Your Region:
+          <select id="pricing-continent" onchange="fetchPricing()">
+            <option value="">All Regions</option>
+            <option value="Africa">Africa</option>
+            <option value="Europe">Europe</option>
+            <option value="North America">North America</option>
+            <option value="Asia">Asia</option>
+            <option value="Global">Global</option>
+          </select>
+        </label>
+        <input type="text" id="unlock-code" placeholder="Have a VIP code? Enter here" />
+        <button onclick="unlockPremium()" class="btn-primary">Unlock</button>
+      </div>
+      <div id="pricing-grid" class="grid">Loading plans...</div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 <strong>Fit Plate World</strong>. All rights reserved. Built for global nutrition, fitness & smart kitchen tracking.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html> 
